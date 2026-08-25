@@ -35,6 +35,8 @@
   .review{background:#fff7d8;border-radius:16px;padding:12px;margin-top:12px}
   .footer{text-align:center;color:#7b8497;font-size:12px;margin:14px}
   @media(max-width:520px){.answers,.menu{grid-template-columns:1fr}.word{font-size:44px}}
+
+#charRow button{padding:8px 12px;font-size:26px;border-radius:12px}#charRow button.active{outline:3px solid #5b6ee1;background:#e4e8ff}.meaning{font-size:18px;color:#465065;text-align:center}.romaji{text-align:center;font-size:20px;color:#667085}
 </style>
 </head>
 <body>
@@ -48,7 +50,7 @@
   <div class="stats">
     <div class="pill">⭐ <span id="score">0</span></div>
     <div class="pill">🔥 <span id="streak">0</span></div>
-    <div class="pill">🏆 <span id="mastered">0</span>/32</div>
+    <div class="pill">🏆 <span id="mastered">0</span>/32</div><div class="pill">✍️ <span id="writtenStat">0</span></div>
   </div>
 
   <section id="home" class="card">
@@ -58,6 +60,8 @@
       <button class="bigbtn primary" onclick="start('mix')">🎯 Desafio Ninja<br><span class="small" style="color:white">japonês → significado</span></button>
       <button class="bigbtn" onclick="start('reverse')">🔄 Contra-ataque<br><span class="small">significado → japonês</span></button>
       <button class="bigbtn" onclick="start('kana')">👀 Leitura Relâmpago<br><span class="small">kana → som</span></button>
+      <button class="bigbtn" onclick="startWrite(true)">✍️ Aprender a escrever<br><span class="small">traçar → esconder → lembrar</span></button>
+      <button class="bigbtn" onclick="startWrite(false)">🧠 Teste de escrita<br><span class="small">escrever sem guia</span></button>
       <button class="bigbtn" onclick="start('review')">🧠 Revisão Inteligente<br><span class="small">só as que precisam de treino</span></button>
     </div>
     <div class="review"><b>💡 Regra Ninja:</b> não chute. Tente lembrar antes de olhar as opções. Depois de responder, diga a palavra em voz alta.</div>
@@ -75,6 +79,26 @@
     <button id="next" class="next primary" onclick="nextQuestion()">Próxima ➜</button>
   </section>
 
+
+  <section id="write" class="card hidden">
+    <div class="progress"><div class="bar" id="wbar"></div></div>
+    <h2 id="writeTitle" style="text-align:center">✍️ Academia da Escrita</h2>
+    <p id="writeInstruction" class="small" style="text-align:center"></p>
+    <div id="writeMeaning" class="meaning"></div>
+    <div id="charRow" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0"></div>
+    <div id="target" style="font-size:64px;text-align:center;font-weight:900;letter-spacing:8px"></div>
+    <div id="wromaji" class="romaji"></div>
+    <canvas id="writeCanvas" width="1200" height="520" style="width:100%;height:260px;background:#fafbff;border:3px dashed #cbd2e3;border-radius:20px;display:block;margin:12px auto;touch-action:none"></canvas>
+    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
+      <button onclick="clearWrite()">🧽 Limpar</button>
+      <button id="guideBtn" onclick="toggleGuide()">👻 Esconder guia</button>
+      <button onclick="speakWrite()">🔊 Ouvir</button>
+      <button class="primary" onclick="finishWrite()">✅ Terminei</button>
+    </div>
+    <div id="writeFeedback" class="feedback"></div>
+    <button id="writeNext" class="next primary" onclick="nextWrite()">Próxima palavra ➜</button>
+    <div style="background:#fff8d9;border-radius:15px;padding:12px;margin-top:12px"><b>🥋 Método:</b> observe o kana → trace com o dedo → esconda o guia → escreva de memória → compare com o modelo.</div>
+  </section>
   <section id="end" class="card hidden">
     <h2>🎉 Missão cumprida!</h2>
     <p id="result"></p>
@@ -126,7 +150,7 @@ const $=id=>document.getElementById(id);
 
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
 function save(){localStorage.setItem("ninjaMisses",JSON.stringify(state.misses));localStorage.setItem("ninjaMastered",JSON.stringify([...state.mastered]));}
-function updateStats(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("mastered").textContent=state.mastered.size}
+function updateStats(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("mastered").textContent=state.mastered.size;let e=$("writtenStat");if(e)e.textContent=localStorage.getItem("ninjaWritten")||0}
 function goHome(){$("home").classList.remove("hidden");$("game").classList.add("hidden");$("end").classList.add("hidden");updateStats()}
 
 function start(mode){
@@ -203,6 +227,33 @@ function speakCurrent(){
  const u=new SpeechSynthesisUtterance(w[0]);u.lang="ja-JP";u.rate=.78;
  speechSynthesis.cancel();speechSynthesis.speak(u);
 }
+
+let writeQueue=[],writePos=0,writeWord=null,writeChar=0,writeGuide=true,writeMode='guided',writeDone=Number(localStorage.getItem('ninjaWritten')||0),writeDrawing=false,wx=0,wy=0;
+function startWrite(guided){
+  state.score=0;state.streak=0;writeMode=guided?'guided':'memory';writeQueue=shuffle(words).slice(0,10);writePos=0;
+  document.getElementById('home').classList.add('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('end').classList.add('hidden');document.getElementById('write').classList.remove('hidden');
+  showWrite();updateStats();
+}
+function showWrite(){
+  writeWord=writeQueue[writePos];writeChar=0;writeGuide=writeMode==='guided';
+  document.getElementById('wbar').style.width=(writePos/writeQueue.length*100)+'%';
+  document.getElementById('writeTitle').textContent=writeMode==='guided'?'✍️ Academia da Escrita':'🧠 Teste de escrita';
+  document.getElementById('writeInstruction').textContent=writeMode==='guided'?'Trace cada kana. Depois esconda o guia e tente de memória.':'Escreva a palavra inteira sem olhar. Depois compare.';
+  document.getElementById('writeMeaning').textContent=writeWord[2];document.getElementById('wromaji').textContent=writeWord[1];
+  document.getElementById('writeFeedback').textContent='';document.getElementById('writeNext').style.display='none';
+  buildChars();drawGuide();clearWrite(false);document.getElementById('guideBtn').textContent=writeGuide?'👻 Esconder guia':'👀 Mostrar guia';speakWrite();
+}
+function buildChars(){const row=document.getElementById('charRow');row.innerHTML='';[...writeWord[0]].forEach((ch,i)=>{let b=document.createElement('button');b.textContent=ch;b.className=i===0?'active':'';b.onclick=()=>{writeChar=i;[...row.children].forEach((x,j)=>x.classList.toggle('active',j===i));drawGuide();clearWrite(false)};row.appendChild(b)})}
+function drawGuide(){let c=document.getElementById('writeCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#d9deea';ctx.lineWidth=3;ctx.setLineDash([10,12]);ctx.beginPath();ctx.moveTo(c.width/2,20);ctx.lineTo(c.width/2,c.height-20);ctx.moveTo(20,c.height/2);ctx.lineTo(c.width-20,c.height/2);ctx.stroke();ctx.setLineDash([]);let ch=[...writeWord[0]][writeChar];document.getElementById('target').textContent=writeGuide?ch:'';if(writeGuide){ctx.font='400 420px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e1e5ee';ctx.fillText(ch,c.width/2,c.height/2+15)}}
+function clearWrite(redraw=true){let c=document.getElementById('writeCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(redraw)drawGuide()}
+function toggleGuide(){writeGuide=!writeGuide;document.getElementById('guideBtn').textContent=writeGuide?'👻 Esconder guia':'👀 Mostrar guia';drawGuide()}
+function finishWrite(){let c=document.getElementById('writeCanvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,ink=0;for(let i=3;i<d.length;i+=4)if(d[i]>30)ink++;if(ink<700){document.getElementById('writeFeedback').textContent='✍️ Faça uma tentativa primeiro!';return}if(writeGuide&&writeMode==='guided'){writeGuide=false;document.getElementById('guideBtn').textContent='👀 Mostrar guia';drawGuide();clearWrite(false);document.getElementById('writeFeedback').textContent='👏 Muito bem! Agora escreva de memória.';return}writeDone++;localStorage.setItem('ninjaWritten',writeDone);state.score+=15;state.streak++;updateStats();document.getElementById('writeFeedback').textContent='🥷 Excelente! Compare sua escrita com '+writeWord[0]+'.';document.getElementById('writeNext').style.display='block'}
+function nextWrite(){writePos++;if(writePos>=writeQueue.length){document.getElementById('write').classList.add('hidden');document.getElementById('end').classList.remove('hidden');document.getElementById('result').innerHTML='✍️ Você treinou <b>'+writeQueue.length+' palavras</b> e fez <b>'+state.score+' pontos</b>.<br><br>Volte amanhã e repita a missão para consolidar a memória!';return}showWrite()}
+function speakWrite(){if(!writeWord)return;let u=new SpeechSynthesisUtterance(writeWord[0]);u.lang='ja-JP';u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}
+const wc=document.getElementById('writeCanvas');
+wc.addEventListener('pointerdown',e=>{writeDrawing=true;let r=wc.getBoundingClientRect();wx=(e.clientX-r.left)*1200/r.width;wy=(e.clientY-r.top)*520/r.height});
+wc.addEventListener('pointermove',e=>{if(!writeDrawing)return;let r=wc.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*520/r.height,ctx=wc.getContext('2d');ctx.strokeStyle='#263b8f';ctx.lineWidth=16;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(x,y);ctx.stroke();wx=x;wy=y});
+['pointerup','pointercancel','pointerleave'].forEach(ev=>wc.addEventListener(ev,()=>writeDrawing=false));
 updateStats();
 </script>
 </body>
