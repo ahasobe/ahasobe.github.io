@@ -1,0 +1,209 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Ninja do Japonês 🎌</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f7ff;color:#182033}
+  .app{max-width:760px;margin:auto;padding:18px}
+  .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
+  h1{font-size:30px;margin:4px 0}.sub{color:#65708a;margin:0 0 14px}
+  .stats{display:flex;gap:8px;flex-wrap:wrap}
+  .pill{background:white;border-radius:999px;padding:8px 12px;box-shadow:0 2px 10px #dbe1f0;font-weight:700}
+  .card{background:white;border-radius:24px;padding:22px;margin-top:14px;box-shadow:0 8px 28px #dce3f3}
+  .progress{height:10px;background:#e8edf7;border-radius:20px;overflow:hidden}
+  .bar{height:100%;width:0;background:#5b6ee1;transition:.3s}
+  .tag{display:inline-block;background:#eef0ff;color:#4b59bd;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;margin:14px 0 8px}
+  .word{font-size:52px;text-align:center;font-weight:800;margin:12px 0 2px}
+  .romaji{text-align:center;font-size:20px;color:#667085;margin-bottom:4px}
+  .meaning{text-align:center;font-size:18px;color:#465065;margin-bottom:18px}
+  .answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  button{border:0;border-radius:16px;padding:15px 12px;font-size:16px;font-weight:750;cursor:pointer;background:#eef1f8;color:#1f2940}
+  button:hover{filter:brightness(.97)}
+  button.primary{background:#5b6ee1;color:white}
+  button.good{background:#dff7e8;color:#17643a}
+  button.bad{background:#ffe1e1;color:#9a2222}
+  button:disabled{cursor:default}
+  .feedback{text-align:center;min-height:28px;font-size:18px;font-weight:800;margin:14px 0 0}
+  .next{display:none;margin-top:12px;width:100%}
+  .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .small{font-size:13px;color:#667085}
+  .bigbtn{padding:18px}
+  .hidden{display:none}
+  .review{background:#fff7d8;border-radius:16px;padding:12px;margin-top:12px}
+  .footer{text-align:center;color:#7b8497;font-size:12px;margin:14px}
+  @media(max-width:520px){.answers,.menu{grid-template-columns:1fr}.word{font-size:44px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="top">
+    <div>
+      <h1>🥷 Ninja do Japonês</h1>
+      <p class="sub">Missão: dominar as palavras sem decorar no sufoco!</p>
+    </div>
+  </div>
+  <div class="stats">
+    <div class="pill">⭐ <span id="score">0</span></div>
+    <div class="pill">🔥 <span id="streak">0</span></div>
+    <div class="pill">🏆 <span id="mastered">0</span>/32</div>
+  </div>
+
+  <section id="home" class="card">
+    <h2>Escolha sua missão</h2>
+    <p class="small">O jogo mistura as palavras e repete mais as que você errar — um jeito bem melhor de fixar.</p>
+    <div class="menu">
+      <button class="bigbtn primary" onclick="start('mix')">🎯 Desafio Ninja<br><span class="small" style="color:white">japonês → significado</span></button>
+      <button class="bigbtn" onclick="start('reverse')">🔄 Contra-ataque<br><span class="small">significado → japonês</span></button>
+      <button class="bigbtn" onclick="start('kana')">👀 Leitura Relâmpago<br><span class="small">kana → som</span></button>
+      <button class="bigbtn" onclick="start('review')">🧠 Revisão Inteligente<br><span class="small">só as que precisam de treino</span></button>
+    </div>
+    <div class="review"><b>💡 Regra Ninja:</b> não chute. Tente lembrar antes de olhar as opções. Depois de responder, diga a palavra em voz alta.</div>
+  </section>
+
+  <section id="game" class="card hidden">
+    <div class="progress"><div class="bar" id="bar"></div></div>
+    <div id="tag" class="tag"></div>
+    <div id="prompt" class="word"></div>
+    <div id="romaji" class="romaji"></div>
+    <div id="meaning" class="meaning"></div>
+    <div id="answers" class="answers"></div>
+    <div id="feedback" class="feedback"></div>
+    <button id="speak" onclick="speakCurrent()">🔊 Ouvir japonês</button>
+    <button id="next" class="next primary" onclick="nextQuestion()">Próxima ➜</button>
+  </section>
+
+  <section id="end" class="card hidden">
+    <h2>🎉 Missão cumprida!</h2>
+    <p id="result"></p>
+    <button class="primary" style="width:100%" onclick="goHome()">Jogar de novo</button>
+  </section>
+  <div class="footer">32 palavras • respostas misturadas • repetição dos erros • pronúncia pelo navegador</div>
+</div>
+
+<script>
+const words = [
+["きゅうしょく","kyūshoku","merenda ou almoço escolar","Palavras"],
+["ぎゅうにゅう","gyūnyū","leite","Palavras"],
+["じゃんけん","janken","pedra, papel e tesoura","Palavras"],
+["しょっき","shokki","louça; utensílios de mesa","Palavras"],
+["じてんしゃ","jitensha","bicicleta","Palavras"],
+["きょうりゅう","kyōryū","dinossauro","Palavras"],
+["としょかん","toshokan","biblioteca","Palavras"],
+["おもちゃ","omocha","brinquedo","Palavras"],
+["おちゃ","ocha","chá","Palavras"],
+["あくしゅ","akushu","aperto de mão","Palavras"],
+
+["ながい","nagai","comprido; longo","Adjetivos"],
+["みじかい","mijikai","curto","Adjetivos"],
+["たかい","takai","alto ou caro","Adjetivos"],
+["ひくい","hikui","baixo","Adjetivos"],
+["おおきい","ōkii","grande","Adjetivos"],
+["ちいさい","chiisai","pequeno","Adjetivos"],
+["あかい","akai","vermelho","Adjetivos"],
+["あおい","aoi","azul","Adjetivos"],
+["きいろい","kiiroi","amarelo","Adjetivos"],
+["しろい","shiroi","branco","Adjetivos"],
+["くろい","kuroi","preto","Adjetivos"],
+
+["はしります","hashirimasu","correr","Verbos"],
+["あるきます","arukimasu","andar; caminhar","Verbos"],
+["たちます","tachimasu","ficar em pé; levantar-se","Verbos"],
+["すわります","suwarimasu","sentar-se","Verbos"],
+["ねます","nemasu","dormir; deitar-se","Verbos"],
+["おきます","okimasu","acordar; levantar-se","Verbos"],
+["およぎます","oyogimasu","nadar","Verbos"],
+["あそびます","asobimasu","brincar","Verbos"],
+["なきます","nakimasu","chorar","Verbos"],
+["おこります","okorimasu","ficar bravo; zangar-se","Verbos"],
+["わらいます","waraimasu","rir; sorrir","Verbos"]
+];
+
+let state={mode:"mix",queue:[],pos:0,score:0,streak:0,correct:0,answered:false,misses:JSON.parse(localStorage.getItem("ninjaMisses")||"{}"),mastered:new Set(JSON.parse(localStorage.getItem("ninjaMastered")||"[]"))};
+const $=id=>document.getElementById(id);
+
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
+function save(){localStorage.setItem("ninjaMisses",JSON.stringify(state.misses));localStorage.setItem("ninjaMastered",JSON.stringify([...state.mastered]));}
+function updateStats(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("mastered").textContent=state.mastered.size}
+function goHome(){$("home").classList.remove("hidden");$("game").classList.add("hidden");$("end").classList.add("hidden");updateStats()}
+
+function start(mode){
+ state.mode=mode;state.score=0;state.streak=0;state.correct=0;state.answered=false;
+ let base=mode==="review"?words.filter(w=>state.misses[w[0]]>0):words;
+ if(!base.length) base=words;
+ state.queue=shuffle(base);
+ // Repeat difficult cards: each mistake earns extra appearances.
+ if(mode==="review"){state.queue=state.queue.flatMap(w=>Array(Math.min(3,(state.misses[w[0]]||1))).fill(w))}
+ state.queue=state.queue.slice(0,mode==="review"?24:20);
+ state.pos=0;
+ $("home").classList.add("hidden");$("end").classList.add("hidden");$("game").classList.remove("hidden");
+ updateStats();showQuestion();
+}
+
+function showQuestion(){
+ state.answered=false;
+ const w=state.queue[state.pos];
+ $("bar").style.width=((state.pos/state.queue.length)*100)+"%";
+ $("tag").textContent=w[3];
+ $("prompt").textContent=(state.mode==="reverse")?w[2]:w[0];
+ $("romaji").textContent=(state.mode==="reverse")?"Escolha a palavra em japonês":w[1];
+ $("meaning").textContent=(state.mode==="reverse")?"":"";
+ $("feedback").textContent="";
+ $("next").style.display="none";
+ $("speak").style.display=(state.mode==="reverse"||state.mode==="mix"||state.mode==="kana")?"block":"none";
+ let correct=(state.mode==="reverse")?w[0]:(state.mode==="kana")?w[1]:w[2];
+ let pool=words.filter(x=>x!==w);
+ let opts=shuffle([correct,...shuffle(pool).slice(0,3).map(x=>state.mode==="reverse"?x[0]:state.mode==="kana"?x[1]:x[2])]);
+ $("answers").innerHTML="";
+ opts.forEach(o=>{
+   const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o,correct,w);
+   $("answers").appendChild(b);
+ });
+}
+
+function answer(btn,choice,correct,w){
+ if(state.answered)return;
+ state.answered=true;
+ const ok=choice===correct;
+ [...$("answers").children].forEach(b=>b.disabled=true);
+ if(ok){
+   state.correct++;state.streak++;
+   state.score+=10+Math.min(state.streak,10);
+   state.misses[w[0]]=Math.max(0,(state.misses[w[0]]||0)-1);
+   if(state.misses[w[0]]===0) state.mastered.add(w[0]);
+   btn.classList.add("good");
+   $("feedback").textContent=state.streak>=3?"🔥 Sequência ninja!":"✅ Acertou!";
+ }else{
+   state.streak=0;state.score=Math.max(0,state.score-2);
+   state.misses[w[0]]=(state.misses[w[0]]||0)+2;
+   state.mastered.delete(w[0]);
+   btn.classList.add("bad");
+   $("feedback").textContent="💡 Quase! A resposta era: "+correct;
+   [...$("answers").children].forEach(b=>{if(b.textContent===correct)b.classList.add("good")});
+ }
+ save();updateStats();speakCurrent();
+ $("next").style.display="block";
+}
+
+function nextQuestion(){
+ state.pos++;
+ if(state.pos>=state.queue.length){
+   $("game").classList.add("hidden");$("end").classList.remove("hidden");
+   const pct=Math.round(state.correct/state.queue.length*100);
+   $("result").innerHTML=`Você acertou <b>${state.correct}</b> de <b>${state.queue.length}</b> (${pct}%).<br><br>${pct>=90?"🥇 Faixa preta!":"🥋 Muito bom! Jogue mais uma rodada para fixar as que escaparam."}`;
+   updateStats();return;
+ }
+ showQuestion();
+}
+
+function speakCurrent(){
+ const w=state.queue[state.pos]; if(!w)return;
+ const u=new SpeechSynthesisUtterance(w[0]);u.lang="ja-JP";u.rate=.78;
+ speechSynthesis.cancel();speechSynthesis.speak(u);
+}
+updateStats();
+</script>
+</body>
+</html>
