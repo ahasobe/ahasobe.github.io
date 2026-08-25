@@ -30,17 +30,22 @@ canvas{width:100%;height:250px;background:#fafbff;border:3px dashed #cbd2e3;bord
 
 <section id="home" class="card">
 <h2>Escolha uma missão</h2>
-<p class="small">Incluí as palavras das <b>5 fotos</b>: cumprimentos, expressões e as frases “Eu ...”.</p>
+<p class="small">Incluí as palavras das <b>5 fotos</b>: cumprimentos, expressões e as frases “Eu ...”. Agora também voltaram as missões de leitura e revisão.</p>
 <div class="menu">
-<button class="primary" onclick="startQuiz('jp')">🎯 Japonês → significado<br><span class="small" style="color:white">reconhecer e lembrar</span></button>
-<button onclick="startQuiz('pt')">🔄 Português → japonês<br><span class="small">recuperação ativa</span></button>
-<button onclick="startWrite(true)">✍️ Academia da escrita<br><span class="small">com guia e depois memória</span></button>
-<button onclick="startWrite(false)">🧠 Teste de escrita<br><span class="small">sem guia</span></button>
+<button class="primary" onclick="startQuiz('jp')">🎯 Desafio Ninja<br><span class="small" style="color:white">japonês → significado</span></button>
+<button onclick="startQuiz('pt')">🔄 Contra-ataque<br><span class="small">significado → japonês</span></button>
+<button onclick="startQuiz('reading')">👀 Leitura Relâmpago<br><span class="small">hiragana → como se lê</span></button>
+<button onclick="startReview()">🧠 Revisão Inteligente<br><span class="small">palavras que precisam de treino</span></button>
+<button onclick="startWrite(true)">✍️ Aprender a escrever<br><span class="small">com guia → memória</span></button>
+<button onclick="startWrite(false)">🥷 Teste de escrita<br><span class="small">escrever sem guia</span></button>
 </div>
 <div class="tip"><b>🥋 Melhor estratégia:</b> tente lembrar antes de tocar nas respostas. Na escrita, trace, esconda o modelo, escreva de memória e compare.</div>
 </section>
 
 <section id="quiz" class="card hidden">
+<div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+<button onclick="home()">🏠 Página inicial</button>
+</div>
 <div class="progress"><div id="qbar" class="bar"></div></div><div id="qtag" class="tag"></div>
 <div id="qprompt" class="prompt"></div><div id="qmeaning" class="meaning"></div>
 <div id="answers" class="answers"></div><div id="qfeedback" class="feedback"></div>
@@ -48,6 +53,9 @@ canvas{width:100%;height:250px;background:#fafbff;border:3px dashed #cbd2e3;bord
 </section>
 
 <section id="write" class="card hidden">
+<div style="display:flex;justify-content:flex-end;margin-bottom:8px">
+<button onclick="home()">🏠 Página inicial</button>
+</div>
 <div class="progress"><div id="wbar" class="bar"></div></div>
 <h2 id="wtitle" style="text-align:center">✍️ Academia da Escrita</h2>
 <div id="wmeaning" class="meaning"></div><div id="chars" class="charRow"></div>
@@ -65,12 +73,47 @@ canvas{width:100%;height:250px;background:#fafbff;border:3px dashed #cbd2e3;bord
 <script>
 const words=[["きゅうしょく", "kyūshoku", "merenda ou almoço escolar", "Palavras"], ["ぎゅうにゅう", "gyūnyū", "leite", "Palavras"], ["じゃんけん", "janken", "pedra, papel e tesoura", "Palavras"], ["しょっき", "shokki", "louça; utensílios de mesa", "Palavras"], ["じてんしゃ", "jitensha", "bicicleta", "Palavras"], ["きょうりゅう", "kyōryū", "dinossauro", "Palavras"], ["としょかん", "toshokan", "biblioteca", "Palavras"], ["おもちゃ", "omocha", "brinquedo", "Palavras"], ["おちゃ", "ocha", "chá", "Palavras"], ["あくしゅ", "akushu", "aperto de mão", "Palavras"], ["ながい", "nagai", "comprido; longo", "Adjetivos"], ["みじかい", "mijikai", "curto", "Adjetivos"], ["たかい", "takai", "alto ou caro", "Adjetivos"], ["ひくい", "hikui", "baixo", "Adjetivos"], ["おおきい", "ōkii", "grande", "Adjetivos"], ["ちいさい", "chiisai", "pequeno", "Adjetivos"], ["あかい", "akai", "vermelho", "Adjetivos"], ["あおい", "aoi", "azul", "Adjetivos"], ["きいろい", "kiiroi", "amarelo", "Adjetivos"], ["しろい", "shiroi", "branco", "Adjetivos"], ["くろい", "kuroi", "preto", "Adjetivos"], ["はしります", "hashirimasu", "correr", "Verbos"], ["あるきます", "arukimasu", "andar; caminhar", "Verbos"], ["たちます", "tachimasu", "ficar em pé; levantar-se", "Verbos"], ["すわります", "suwarimasu", "sentar-se", "Verbos"], ["ねます", "nemasu", "dormir; deitar-se", "Verbos"], ["おきます", "okimasu", "acordar; levantar-se", "Verbos"], ["およぎます", "oyogimasu", "nadar", "Verbos"], ["あそびます", "asobimasu", "brincar", "Verbos"], ["なきます", "nakimasu", "chorar", "Verbos"], ["おこります", "okorimasu", "ficar bravo; zangar-se", "Verbos"], ["わらいます", "waraimasu", "rir; sorrir", "Verbos"], ["さようなら", "sayōnara", "tchau / adeus", "Cumprimentos"], ["おやすみ（なさい）", "oyasumi (nasai)", "boa noite (quando vai dormir)", "Cumprimentos"], ["こんばんは", "konbanwa", "boa noite (quando encontra alguém)", "Cumprimentos"], ["こんにちは", "konnichiwa", "boa tarde", "Cumprimentos"], ["おはよう（ございます）", "ohayō (gozaimasu)", "bom dia", "Cumprimentos"], ["ごめん（なさい）", "gomen (nasai)", "desculpe", "Cumprimentos"], ["ごちそうさまでした", "gochisōsama deshita", "obrigado pela refeição (depois de comer)", "Cumprimentos"], ["いただきます", "itadakimasu", "obrigado pela refeição (antes de comer)", "Cumprimentos"], ["どういたしまして", "dōitashimashite", "de nada", "Cumprimentos"], ["ありがとうございます", "arigatō gozaimasu", "obrigado(a)", "Cumprimentos"], ["おかえり（なさい）", "okaeri (nasai)", "bem-vindo de volta", "Cumprimentos"], ["ただいま", "tadaima", "cheguei", "Cumprimentos"], ["いってらっしゃい", "itterasshai", "vá com cuidado", "Cumprimentos"], ["いってきます", "ittekimasu", "estou indo", "Cumprimentos"], ["しつれいいたします", "shitsurei itashimasu", "com licença", "Cumprimentos"], ["まってください", "matte kudasai", "espere, por favor", "Expressões"], ["わかりません", "wakarimasen", "não entendo", "Expressões"], ["わかりました", "wakarimashita", "entendi", "Expressões"], ["いいえ", "iie", "não", "Expressões"], ["はい", "hai", "sim", "Expressões"], ["ぼくは、おこります。", "boku wa, okorimasu.", "eu fico bravo.", "Frases"], ["ぼくは、わらいます。", "boku wa, waraimasu.", "eu rio.", "Frases"], ["ぼくは、なきます。", "boku wa, nakimasu.", "eu choro.", "Frases"], ["ぼくは、すわります。", "boku wa, suwarimasu.", "eu sento.", "Frases"], ["ぼくは、たちます。", "boku wa, tachimasu.", "eu fico em pé.", "Frases"], ["ぼくは、あそびます。", "boku wa, asobimasu.", "eu brinco.", "Frases"], ["ぼくは、あるきます。", "boku wa, arukimasu.", "eu ando.", "Frases"], ["ぼくは、はしります。", "boku wa, hashirimasu.", "eu corro.", "Frases"], ["ぼくは、およぎます。", "boku wa, oyogimasu.", "eu nado.", "Frases"], ["ぼくは、ねます。", "boku wa, nemasu.", "eu durmo.", "Frases"], ["ぼくは、おきます。", "boku wa, okimasu.", "eu acordo.", "Frases"]];
 let score=0,streak=0,written=Number(localStorage.getItem("ninjaWritten")||0),queue=[],pos=0,quizMode="",writeMode="",current=null,guide=true,charIndex=0,drawing=false,lx=0,ly=0;
+let misses=JSON.parse(localStorage.getItem("ninjaMisses3")||"{}");
 const $=id=>document.getElementById(id);$("total").textContent=words.length;
 function shuffle(a){return [...a].sort(()=>Math.random()-.5)}function stats(){$("score").textContent=score;$("streak").textContent=streak;$("written").textContent=written}
 function hide(){["home","quiz","write","end"].forEach(id=>$(id).classList.add("hidden"))}function home(){hide();$("home").classList.remove("hidden");stats()}
 function startQuiz(m){score=0;streak=0;pos=0;quizMode=m;queue=shuffle(words).slice(0,20);hide();$("quiz").classList.remove("hidden");showQuiz();stats()}
-function showQuiz(){let w=queue[pos],correct=quizMode==="jp"?w[2]:w[0];$("qbar").style.width=(pos/queue.length*100)+"%";$("qtag").textContent=w[3];$("qprompt").textContent=quizMode==="jp"?w[0]:w[2];$("qmeaning").textContent=quizMode==="jp"?"Escolha o significado":"Escolha a forma em japonês";$("qfeedback").textContent="";$("qnext").style.display="none";let opts=shuffle([correct,...shuffle(words.filter(x=>x!==w)).slice(0,3).map(x=>quizMode==="jp"?x[2]:x[0])]);$("answers").innerHTML="";opts.forEach(o=>{let b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o,correct);$("answers").appendChild(b)})}
-function answer(btn,o,c){if($("qnext").style.display==="block")return;[...$("answers").children].forEach(b=>b.disabled=true);if(o===c){btn.style.background="#dff6e8";score+=10+Math.min(10,++streak);$("qfeedback").textContent="✅ Acertou! "+(streak>=3?"🔥 Sequência ninja!":"")}else{btn.style.background="#fff0c7";streak=0;score=Math.max(0,score-2);$("qfeedback").textContent="💡 A resposta era: "+c;[...$("answers").children].find(b=>b.textContent===c).style.background="#dff6e8"}$("qnext").style.display="block";stats();speakCurrent()}
+function startReview(){
+  score=0;streak=0;pos=0;quizMode="jp";
+  let review=words.filter(w=>(misses[w[0]]||0)>0);
+  if(!review.length) review=words;
+  queue=shuffle(review).slice(0,20);
+  hide();$("quiz").classList.remove("hidden");showQuiz();
+}
+function showQuiz(){
+  let w=queue[pos];
+  let reading=quizMode==="reading";
+  let correct=reading?w[1]:(quizMode==="jp"?w[2]:w[0]);
+  $("qbar").style.width=(pos/queue.length*100)+"%";
+  $("qtag").textContent=w[3];
+  $("qprompt").textContent=reading?w[0]:(quizMode==="jp"?w[0]:w[2]);
+  $("qmeaning").textContent=reading?"Escolha como se lê":(quizMode==="jp"?"Escolha o significado":"Escolha a forma em japonês");
+  $("qfeedback").textContent="";$("qnext").style.display="none";
+  let opts=shuffle([correct,...shuffle(words.filter(x=>x!==w)).slice(0,3).map(x=>reading?x[1]:(quizMode==="jp"?x[2]:x[0]))]);
+  $("answers").innerHTML="";
+  opts.forEach(o=>{let b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o,correct,w);$("answers").appendChild(b)})
+}
+function answer(btn,o,c,w){
+  if($("qnext").style.display==="block")return;
+  [...$("answers").children].forEach(b=>b.disabled=true);
+  if(o===c){
+    btn.style.background="#dff6e8";score+=10+Math.min(10,++streak);
+    misses[w[0]]=Math.max(0,(misses[w[0]]||0)-1);
+    $("qfeedback").textContent="✅ Acertou! "+(streak>=3?"🔥 Sequência ninja!":"");
+  }else{
+    btn.style.background="#fff0c7";streak=0;score=Math.max(0,score-2);
+    misses[w[0]]=(misses[w[0]]||0)+1;
+    $("qfeedback").textContent="💡 A resposta era: "+c;
+    let right=[...$("answers").children].find(b=>b.textContent===c);if(right)right.style.background="#dff6e8";
+  }
+  localStorage.setItem("ninjaMisses3",JSON.stringify(misses));
+  $("qnext").style.display="block";stats();speakCurrent()
+}
 function nextQuiz(){pos++;if(pos>=queue.length){hide();$("end").classList.remove("hidden");$("result").innerHTML=`Você fez <b>${score} pontos</b> em ${queue.length} desafios.<br><br>Agora experimente a <b>Academia da Escrita</b> ✍️`;return}showQuiz()}
 function startWrite(g){score=0;streak=0;pos=0;writeMode=g?"guided":"memory";queue=shuffle(words).slice(0,10);hide();$("write").classList.remove("hidden");showWrite();stats()}
 function showWrite(){current=queue[pos];guide=writeMode==="guided";charIndex=0;$("wbar").style.width=(pos/queue.length*100)+"%";$("wtitle").textContent=writeMode==="guided"?"✍️ Academia da Escrita":"🧠 Teste de Escrita";$("wmeaning").textContent=current[2];$("wromaji").textContent=current[1];$("wfeedback").textContent="";$("wnext").style.display="none";buildChars();clearPad();updateGuide();$("guideBtn").textContent=guide?"👻 Esconder guia":"👀 Mostrar guia";speakCurrent()}
