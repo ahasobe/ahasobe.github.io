@@ -1,260 +1,86 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="pt-BR">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Ninja do Japonês 🎌</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1">
+<title>Ninja do Japonês 3.0</title>
 <style>
-  *{box-sizing:border-box}
-  body{margin:0;font-family:system-ui,-apple-system,Segoe UI,sans-serif;background:#f4f7ff;color:#182033}
-  .app{max-width:760px;margin:auto;padding:18px}
-  .top{display:flex;justify-content:space-between;align-items:center;gap:10px}
-  h1{font-size:30px;margin:4px 0}.sub{color:#65708a;margin:0 0 14px}
-  .stats{display:flex;gap:8px;flex-wrap:wrap}
-  .pill{background:white;border-radius:999px;padding:8px 12px;box-shadow:0 2px 10px #dbe1f0;font-weight:700}
-  .card{background:white;border-radius:24px;padding:22px;margin-top:14px;box-shadow:0 8px 28px #dce3f3}
-  .progress{height:10px;background:#e8edf7;border-radius:20px;overflow:hidden}
-  .bar{height:100%;width:0;background:#5b6ee1;transition:.3s}
-  .tag{display:inline-block;background:#eef0ff;color:#4b59bd;border-radius:999px;padding:6px 10px;font-size:13px;font-weight:800;margin:14px 0 8px}
-  .word{font-size:52px;text-align:center;font-weight:800;margin:12px 0 2px}
-  .romaji{text-align:center;font-size:20px;color:#667085;margin-bottom:4px}
-  .meaning{text-align:center;font-size:18px;color:#465065;margin-bottom:18px}
-  .answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  button{border:0;border-radius:16px;padding:15px 12px;font-size:16px;font-weight:750;cursor:pointer;background:#eef1f8;color:#1f2940}
-  button:hover{filter:brightness(.97)}
-  button.primary{background:#5b6ee1;color:white}
-  button.good{background:#dff7e8;color:#17643a}
-  button.bad{background:#ffe1e1;color:#9a2222}
-  button:disabled{cursor:default}
-  .feedback{text-align:center;min-height:28px;font-size:18px;font-weight:800;margin:14px 0 0}
-  .next{display:none;margin-top:12px;width:100%}
-  .menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-  .small{font-size:13px;color:#667085}
-  .bigbtn{padding:18px}
-  .hidden{display:none}
-  .review{background:#fff7d8;border-radius:16px;padding:12px;margin-top:12px}
-  .footer{text-align:center;color:#7b8497;font-size:12px;margin:14px}
-  @media(max-width:520px){.answers,.menu{grid-template-columns:1fr}.word{font-size:44px}}
-
-#charRow button{padding:8px 12px;font-size:26px;border-radius:12px}#charRow button.active{outline:3px solid #5b6ee1;background:#e4e8ff}.meaning{font-size:18px;color:#465065;text-align:center}.romaji{text-align:center;font-size:20px;color:#667085}
+*{box-sizing:border-box}body{margin:0;background:#f3f6ff;color:#182033;font-family:system-ui,-apple-system,Segoe UI,sans-serif}
+.app{max-width:820px;margin:auto;padding:16px}h1{margin:4px 0;font-size:30px}.sub{margin:0;color:#68738a}
+.stats{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}.pill{background:#fff;padding:8px 12px;border-radius:999px;box-shadow:0 2px 10px #dce2f0;font-weight:800}
+.card{background:#fff;border-radius:24px;padding:20px;margin-top:14px;box-shadow:0 8px 28px #dce3f3}
+.menu{display:grid;grid-template-columns:1fr 1fr;gap:10px}button{border:0;border-radius:16px;padding:14px;font-size:16px;font-weight:800;cursor:pointer;background:#edf0f8;color:#1e2940}
+button.primary{background:#596de0;color:#fff}.small{font-size:13px;color:#69748b}.progress{height:9px;background:#e8ecf5;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#596de0;transition:.3s}
+.tag{display:inline-block;background:#eef0ff;color:#4d5abc;border-radius:999px;padding:6px 10px;margin:12px 0 8px;font-size:13px;font-weight:900}
+.prompt{font-size:42px;text-align:center;font-weight:900;margin:8px}.meaning{text-align:center;color:#536077;margin:8px 0 14px}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px}.feedback{text-align:center;min-height:30px;margin:12px;font-size:18px;font-weight:900}
+.next{display:none;width:100%;margin-top:10px}.hidden{display:none!important}
+.target{font-size:48px;font-weight:900;text-align:center;letter-spacing:3px;margin:8px}.charRow{display:flex;gap:7px;justify-content:center;flex-wrap:wrap;margin:10px 0}.char{font-size:25px;background:#eef1fa;padding:9px 12px;border-radius:12px}.char.active{background:#dfe4ff;outline:3px solid #596de0}
+canvas{width:100%;height:250px;background:#fafbff;border:3px dashed #cbd2e3;border-radius:20px;display:block;margin:12px auto;touch-action:none}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}.tip{background:#fff8d9;border-radius:15px;padding:12px;margin-top:12px}
+.count{font-weight:900;text-align:center}.footer{text-align:center;color:#7b8497;font-size:12px;margin:14px}
+@media(max-width:520px){.menu,.answers{grid-template-columns:1fr}.prompt{font-size:32px}.target{font-size:40px}}
 </style>
 </head>
 <body>
 <div class="app">
-  <div class="top">
-    <div>
-      <h1>🥷 Ninja do Japonês</h1>
-      <p class="sub">Missão: dominar as palavras sem decorar no sufoco!</p>
-    </div>
-  </div>
-  <div class="stats">
-    <div class="pill">⭐ <span id="score">0</span></div>
-    <div class="pill">🔥 <span id="streak">0</span></div>
-    <div class="pill">🏆 <span id="mastered">0</span>/32</div><div class="pill">✍️ <span id="writtenStat">0</span></div>
-  </div>
+<h1>🥷 Ninja do Japonês 3.0</h1>
+<p class="sub">Agora com as novas palavras das apostilas — e treino de escrita!</p>
+<div class="stats"><div class="pill">⭐ <span id="score">0</span></div><div class="pill">🔥 <span id="streak">0</span></div><div class="pill">✍️ <span id="written">0</span></div><div class="pill">📚 <span id="total"></span> palavras</div></div>
 
-  <section id="home" class="card">
-    <h2>Escolha sua missão</h2>
-    <p class="small">O jogo mistura as palavras e repete mais as que você errar — um jeito bem melhor de fixar.</p>
-    <div class="menu">
-      <button class="bigbtn primary" onclick="start('mix')">🎯 Desafio Ninja<br><span class="small" style="color:white">japonês → significado</span></button>
-      <button class="bigbtn" onclick="start('reverse')">🔄 Contra-ataque<br><span class="small">significado → japonês</span></button>
-      <button class="bigbtn" onclick="start('kana')">👀 Leitura Relâmpago<br><span class="small">kana → som</span></button>
-      <button class="bigbtn" onclick="startWrite(true)">✍️ Aprender a escrever<br><span class="small">traçar → esconder → lembrar</span></button>
-      <button class="bigbtn" onclick="startWrite(false)">🧠 Teste de escrita<br><span class="small">escrever sem guia</span></button>
-      <button class="bigbtn" onclick="start('review')">🧠 Revisão Inteligente<br><span class="small">só as que precisam de treino</span></button>
-    </div>
-    <div class="review"><b>💡 Regra Ninja:</b> não chute. Tente lembrar antes de olhar as opções. Depois de responder, diga a palavra em voz alta.</div>
-  </section>
+<section id="home" class="card">
+<h2>Escolha uma missão</h2>
+<p class="small">Incluí as palavras das <b>5 fotos</b>: cumprimentos, expressões e as frases “Eu ...”.</p>
+<div class="menu">
+<button class="primary" onclick="startQuiz('jp')">🎯 Japonês → significado<br><span class="small" style="color:white">reconhecer e lembrar</span></button>
+<button onclick="startQuiz('pt')">🔄 Português → japonês<br><span class="small">recuperação ativa</span></button>
+<button onclick="startWrite(true)">✍️ Academia da escrita<br><span class="small">com guia e depois memória</span></button>
+<button onclick="startWrite(false)">🧠 Teste de escrita<br><span class="small">sem guia</span></button>
+</div>
+<div class="tip"><b>🥋 Melhor estratégia:</b> tente lembrar antes de tocar nas respostas. Na escrita, trace, esconda o modelo, escreva de memória e compare.</div>
+</section>
 
-  <section id="game" class="card hidden">
-    <div class="progress"><div class="bar" id="bar"></div></div>
-    <div id="tag" class="tag"></div>
-    <div id="prompt" class="word"></div>
-    <div id="romaji" class="romaji"></div>
-    <div id="meaning" class="meaning"></div>
-    <div id="answers" class="answers"></div>
-    <div id="feedback" class="feedback"></div>
-    <button id="speak" onclick="speakCurrent()">🔊 Ouvir japonês</button>
-    <button id="next" class="next primary" onclick="nextQuestion()">Próxima ➜</button>
-  </section>
+<section id="quiz" class="card hidden">
+<div class="progress"><div id="qbar" class="bar"></div></div><div id="qtag" class="tag"></div>
+<div id="qprompt" class="prompt"></div><div id="qmeaning" class="meaning"></div>
+<div id="answers" class="answers"></div><div id="qfeedback" class="feedback"></div>
+<button onclick="speakCurrent()">🔊 Ouvir</button><button id="qnext" class="next primary" onclick="nextQuiz()">Próxima ➜</button>
+</section>
 
+<section id="write" class="card hidden">
+<div class="progress"><div id="wbar" class="bar"></div></div>
+<h2 id="wtitle" style="text-align:center">✍️ Academia da Escrita</h2>
+<div id="wmeaning" class="meaning"></div><div id="chars" class="charRow"></div>
+<div id="target" class="target"></div><div id="wromaji" class="meaning"></div>
+<canvas id="canvas" width="1200" height="520"></canvas>
+<div class="controls"><button onclick="clearPad()">🧽 Limpar</button><button id="guideBtn" onclick="toggleGuide()">👻 Esconder guia</button><button onclick="speakCurrent()">🔊 Ouvir</button><button class="primary" onclick="finishWriting()">✅ Terminei</button></div>
+<div id="wfeedback" class="feedback"></div><button id="wnext" class="next primary" onclick="nextWrite()">Próxima palavra ➜</button>
+<div class="tip"><b>Treino:</b> toque em cada kana, observe o formato, trace com o dedo e depois tente escrever sem olhar.</div>
+</section>
 
-  <section id="write" class="card hidden">
-    <div class="progress"><div class="bar" id="wbar"></div></div>
-    <h2 id="writeTitle" style="text-align:center">✍️ Academia da Escrita</h2>
-    <p id="writeInstruction" class="small" style="text-align:center"></p>
-    <div id="writeMeaning" class="meaning"></div>
-    <div id="charRow" style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0"></div>
-    <div id="target" style="font-size:64px;text-align:center;font-weight:900;letter-spacing:8px"></div>
-    <div id="wromaji" class="romaji"></div>
-    <canvas id="writeCanvas" width="1200" height="520" style="width:100%;height:260px;background:#fafbff;border:3px dashed #cbd2e3;border-radius:20px;display:block;margin:12px auto;touch-action:none"></canvas>
-    <div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap">
-      <button onclick="clearWrite()">🧽 Limpar</button>
-      <button id="guideBtn" onclick="toggleGuide()">👻 Esconder guia</button>
-      <button onclick="speakWrite()">🔊 Ouvir</button>
-      <button class="primary" onclick="finishWrite()">✅ Terminei</button>
-    </div>
-    <div id="writeFeedback" class="feedback"></div>
-    <button id="writeNext" class="next primary" onclick="nextWrite()">Próxima palavra ➜</button>
-    <div style="background:#fff8d9;border-radius:15px;padding:12px;margin-top:12px"><b>🥋 Método:</b> observe o kana → trace com o dedo → esconda o guia → escreva de memória → compare com o modelo.</div>
-  </section>
-  <section id="end" class="card hidden">
-    <h2>🎉 Missão cumprida!</h2>
-    <p id="result"></p>
-    <button class="primary" style="width:100%" onclick="goHome()">Jogar de novo</button>
-  </section>
-  <div class="footer">32 palavras • respostas misturadas • repetição dos erros • pronúncia pelo navegador</div>
+<section id="end" class="card hidden"><h2>🎉 Missão concluída!</h2><p id="result"></p><button class="primary" style="width:100%" onclick="home()">Voltar ao início</button></section>
+<div class="footer">63 itens • progresso de escrita salvo no navegador</div>
 </div>
 
 <script>
-const words = [
-["きゅうしょく","kyūshoku","merenda ou almoço escolar","Palavras"],
-["ぎゅうにゅう","gyūnyū","leite","Palavras"],
-["じゃんけん","janken","pedra, papel e tesoura","Palavras"],
-["しょっき","shokki","louça; utensílios de mesa","Palavras"],
-["じてんしゃ","jitensha","bicicleta","Palavras"],
-["きょうりゅう","kyōryū","dinossauro","Palavras"],
-["としょかん","toshokan","biblioteca","Palavras"],
-["おもちゃ","omocha","brinquedo","Palavras"],
-["おちゃ","ocha","chá","Palavras"],
-["あくしゅ","akushu","aperto de mão","Palavras"],
-
-["ながい","nagai","comprido; longo","Adjetivos"],
-["みじかい","mijikai","curto","Adjetivos"],
-["たかい","takai","alto ou caro","Adjetivos"],
-["ひくい","hikui","baixo","Adjetivos"],
-["おおきい","ōkii","grande","Adjetivos"],
-["ちいさい","chiisai","pequeno","Adjetivos"],
-["あかい","akai","vermelho","Adjetivos"],
-["あおい","aoi","azul","Adjetivos"],
-["きいろい","kiiroi","amarelo","Adjetivos"],
-["しろい","shiroi","branco","Adjetivos"],
-["くろい","kuroi","preto","Adjetivos"],
-
-["はしります","hashirimasu","correr","Verbos"],
-["あるきます","arukimasu","andar; caminhar","Verbos"],
-["たちます","tachimasu","ficar em pé; levantar-se","Verbos"],
-["すわります","suwarimasu","sentar-se","Verbos"],
-["ねます","nemasu","dormir; deitar-se","Verbos"],
-["おきます","okimasu","acordar; levantar-se","Verbos"],
-["およぎます","oyogimasu","nadar","Verbos"],
-["あそびます","asobimasu","brincar","Verbos"],
-["なきます","nakimasu","chorar","Verbos"],
-["おこります","okorimasu","ficar bravo; zangar-se","Verbos"],
-["わらいます","waraimasu","rir; sorrir","Verbos"]
-];
-
-let state={mode:"mix",queue:[],pos:0,score:0,streak:0,correct:0,answered:false,misses:JSON.parse(localStorage.getItem("ninjaMisses")||"{}"),mastered:new Set(JSON.parse(localStorage.getItem("ninjaMastered")||"[]"))};
-const $=id=>document.getElementById(id);
-
-function shuffle(a){return [...a].sort(()=>Math.random()-.5)}
-function save(){localStorage.setItem("ninjaMisses",JSON.stringify(state.misses));localStorage.setItem("ninjaMastered",JSON.stringify([...state.mastered]));}
-function updateStats(){$("score").textContent=state.score;$("streak").textContent=state.streak;$("mastered").textContent=state.mastered.size;let e=$("writtenStat");if(e)e.textContent=localStorage.getItem("ninjaWritten")||0}
-function goHome(){$("home").classList.remove("hidden");$("game").classList.add("hidden");$("end").classList.add("hidden");updateStats()}
-
-function start(mode){
- state.mode=mode;state.score=0;state.streak=0;state.correct=0;state.answered=false;
- let base=mode==="review"?words.filter(w=>state.misses[w[0]]>0):words;
- if(!base.length) base=words;
- state.queue=shuffle(base);
- // Repeat difficult cards: each mistake earns extra appearances.
- if(mode==="review"){state.queue=state.queue.flatMap(w=>Array(Math.min(3,(state.misses[w[0]]||1))).fill(w))}
- state.queue=state.queue.slice(0,mode==="review"?24:20);
- state.pos=0;
- $("home").classList.add("hidden");$("end").classList.add("hidden");$("game").classList.remove("hidden");
- updateStats();showQuestion();
-}
-
-function showQuestion(){
- state.answered=false;
- const w=state.queue[state.pos];
- $("bar").style.width=((state.pos/state.queue.length)*100)+"%";
- $("tag").textContent=w[3];
- $("prompt").textContent=(state.mode==="reverse")?w[2]:w[0];
- $("romaji").textContent=(state.mode==="reverse")?"Escolha a palavra em japonês":w[1];
- $("meaning").textContent=(state.mode==="reverse")?"":"";
- $("feedback").textContent="";
- $("next").style.display="none";
- $("speak").style.display=(state.mode==="reverse"||state.mode==="mix"||state.mode==="kana")?"block":"none";
- let correct=(state.mode==="reverse")?w[0]:(state.mode==="kana")?w[1]:w[2];
- let pool=words.filter(x=>x!==w);
- let opts=shuffle([correct,...shuffle(pool).slice(0,3).map(x=>state.mode==="reverse"?x[0]:state.mode==="kana"?x[1]:x[2])]);
- $("answers").innerHTML="";
- opts.forEach(o=>{
-   const b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o,correct,w);
-   $("answers").appendChild(b);
- });
-}
-
-function answer(btn,choice,correct,w){
- if(state.answered)return;
- state.answered=true;
- const ok=choice===correct;
- [...$("answers").children].forEach(b=>b.disabled=true);
- if(ok){
-   state.correct++;state.streak++;
-   state.score+=10+Math.min(state.streak,10);
-   state.misses[w[0]]=Math.max(0,(state.misses[w[0]]||0)-1);
-   if(state.misses[w[0]]===0) state.mastered.add(w[0]);
-   btn.classList.add("good");
-   $("feedback").textContent=state.streak>=3?"🔥 Sequência ninja!":"✅ Acertou!";
- }else{
-   state.streak=0;state.score=Math.max(0,state.score-2);
-   state.misses[w[0]]=(state.misses[w[0]]||0)+2;
-   state.mastered.delete(w[0]);
-   btn.classList.add("bad");
-   $("feedback").textContent="💡 Quase! A resposta era: "+correct;
-   [...$("answers").children].forEach(b=>{if(b.textContent===correct)b.classList.add("good")});
- }
- save();updateStats();speakCurrent();
- $("next").style.display="block";
-}
-
-function nextQuestion(){
- state.pos++;
- if(state.pos>=state.queue.length){
-   $("game").classList.add("hidden");$("end").classList.remove("hidden");
-   const pct=Math.round(state.correct/state.queue.length*100);
-   $("result").innerHTML=`Você acertou <b>${state.correct}</b> de <b>${state.queue.length}</b> (${pct}%).<br><br>${pct>=90?"🥇 Faixa preta!":"🥋 Muito bom! Jogue mais uma rodada para fixar as que escaparam."}`;
-   updateStats();return;
- }
- showQuestion();
-}
-
-function speakCurrent(){
- const w=state.queue[state.pos]; if(!w)return;
- const u=new SpeechSynthesisUtterance(w[0]);u.lang="ja-JP";u.rate=.78;
- speechSynthesis.cancel();speechSynthesis.speak(u);
-}
-
-let writeQueue=[],writePos=0,writeWord=null,writeChar=0,writeGuide=true,writeMode='guided',writeDone=Number(localStorage.getItem('ninjaWritten')||0),writeDrawing=false,wx=0,wy=0;
-function startWrite(guided){
-  state.score=0;state.streak=0;writeMode=guided?'guided':'memory';writeQueue=shuffle(words).slice(0,10);writePos=0;
-  document.getElementById('home').classList.add('hidden');document.getElementById('game').classList.add('hidden');document.getElementById('end').classList.add('hidden');document.getElementById('write').classList.remove('hidden');
-  showWrite();updateStats();
-}
-function showWrite(){
-  writeWord=writeQueue[writePos];writeChar=0;writeGuide=writeMode==='guided';
-  document.getElementById('wbar').style.width=(writePos/writeQueue.length*100)+'%';
-  document.getElementById('writeTitle').textContent=writeMode==='guided'?'✍️ Academia da Escrita':'🧠 Teste de escrita';
-  document.getElementById('writeInstruction').textContent=writeMode==='guided'?'Trace cada kana. Depois esconda o guia e tente de memória.':'Escreva a palavra inteira sem olhar. Depois compare.';
-  document.getElementById('writeMeaning').textContent=writeWord[2];document.getElementById('wromaji').textContent=writeWord[1];
-  document.getElementById('writeFeedback').textContent='';document.getElementById('writeNext').style.display='none';
-  buildChars();drawGuide();clearWrite(false);document.getElementById('guideBtn').textContent=writeGuide?'👻 Esconder guia':'👀 Mostrar guia';speakWrite();
-}
-function buildChars(){const row=document.getElementById('charRow');row.innerHTML='';[...writeWord[0]].forEach((ch,i)=>{let b=document.createElement('button');b.textContent=ch;b.className=i===0?'active':'';b.onclick=()=>{writeChar=i;[...row.children].forEach((x,j)=>x.classList.toggle('active',j===i));drawGuide();clearWrite(false)};row.appendChild(b)})}
-function drawGuide(){let c=document.getElementById('writeCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle='#d9deea';ctx.lineWidth=3;ctx.setLineDash([10,12]);ctx.beginPath();ctx.moveTo(c.width/2,20);ctx.lineTo(c.width/2,c.height-20);ctx.moveTo(20,c.height/2);ctx.lineTo(c.width-20,c.height/2);ctx.stroke();ctx.setLineDash([]);let ch=[...writeWord[0]][writeChar];document.getElementById('target').textContent=writeGuide?ch:'';if(writeGuide){ctx.font='400 420px serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillStyle='#e1e5ee';ctx.fillText(ch,c.width/2,c.height/2+15)}}
-function clearWrite(redraw=true){let c=document.getElementById('writeCanvas'),ctx=c.getContext('2d');ctx.clearRect(0,0,c.width,c.height);if(redraw)drawGuide()}
-function toggleGuide(){writeGuide=!writeGuide;document.getElementById('guideBtn').textContent=writeGuide?'👻 Esconder guia':'👀 Mostrar guia';drawGuide()}
-function finishWrite(){let c=document.getElementById('writeCanvas'),d=c.getContext('2d').getImageData(0,0,c.width,c.height).data,ink=0;for(let i=3;i<d.length;i+=4)if(d[i]>30)ink++;if(ink<700){document.getElementById('writeFeedback').textContent='✍️ Faça uma tentativa primeiro!';return}if(writeGuide&&writeMode==='guided'){writeGuide=false;document.getElementById('guideBtn').textContent='👀 Mostrar guia';drawGuide();clearWrite(false);document.getElementById('writeFeedback').textContent='👏 Muito bem! Agora escreva de memória.';return}writeDone++;localStorage.setItem('ninjaWritten',writeDone);state.score+=15;state.streak++;updateStats();document.getElementById('writeFeedback').textContent='🥷 Excelente! Compare sua escrita com '+writeWord[0]+'.';document.getElementById('writeNext').style.display='block'}
-function nextWrite(){writePos++;if(writePos>=writeQueue.length){document.getElementById('write').classList.add('hidden');document.getElementById('end').classList.remove('hidden');document.getElementById('result').innerHTML='✍️ Você treinou <b>'+writeQueue.length+' palavras</b> e fez <b>'+state.score+' pontos</b>.<br><br>Volte amanhã e repita a missão para consolidar a memória!';return}showWrite()}
-function speakWrite(){if(!writeWord)return;let u=new SpeechSynthesisUtterance(writeWord[0]);u.lang='ja-JP';u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}
-const wc=document.getElementById('writeCanvas');
-wc.addEventListener('pointerdown',e=>{writeDrawing=true;let r=wc.getBoundingClientRect();wx=(e.clientX-r.left)*1200/r.width;wy=(e.clientY-r.top)*520/r.height});
-wc.addEventListener('pointermove',e=>{if(!writeDrawing)return;let r=wc.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*520/r.height,ctx=wc.getContext('2d');ctx.strokeStyle='#263b8f';ctx.lineWidth=16;ctx.lineCap='round';ctx.lineJoin='round';ctx.beginPath();ctx.moveTo(wx,wy);ctx.lineTo(x,y);ctx.stroke();wx=x;wy=y});
-['pointerup','pointercancel','pointerleave'].forEach(ev=>wc.addEventListener(ev,()=>writeDrawing=false));
-updateStats();
+const words=[["きゅうしょく", "kyūshoku", "merenda ou almoço escolar", "Palavras"], ["ぎゅうにゅう", "gyūnyū", "leite", "Palavras"], ["じゃんけん", "janken", "pedra, papel e tesoura", "Palavras"], ["しょっき", "shokki", "louça; utensílios de mesa", "Palavras"], ["じてんしゃ", "jitensha", "bicicleta", "Palavras"], ["きょうりゅう", "kyōryū", "dinossauro", "Palavras"], ["としょかん", "toshokan", "biblioteca", "Palavras"], ["おもちゃ", "omocha", "brinquedo", "Palavras"], ["おちゃ", "ocha", "chá", "Palavras"], ["あくしゅ", "akushu", "aperto de mão", "Palavras"], ["ながい", "nagai", "comprido; longo", "Adjetivos"], ["みじかい", "mijikai", "curto", "Adjetivos"], ["たかい", "takai", "alto ou caro", "Adjetivos"], ["ひくい", "hikui", "baixo", "Adjetivos"], ["おおきい", "ōkii", "grande", "Adjetivos"], ["ちいさい", "chiisai", "pequeno", "Adjetivos"], ["あかい", "akai", "vermelho", "Adjetivos"], ["あおい", "aoi", "azul", "Adjetivos"], ["きいろい", "kiiroi", "amarelo", "Adjetivos"], ["しろい", "shiroi", "branco", "Adjetivos"], ["くろい", "kuroi", "preto", "Adjetivos"], ["はしります", "hashirimasu", "correr", "Verbos"], ["あるきます", "arukimasu", "andar; caminhar", "Verbos"], ["たちます", "tachimasu", "ficar em pé; levantar-se", "Verbos"], ["すわります", "suwarimasu", "sentar-se", "Verbos"], ["ねます", "nemasu", "dormir; deitar-se", "Verbos"], ["おきます", "okimasu", "acordar; levantar-se", "Verbos"], ["およぎます", "oyogimasu", "nadar", "Verbos"], ["あそびます", "asobimasu", "brincar", "Verbos"], ["なきます", "nakimasu", "chorar", "Verbos"], ["おこります", "okorimasu", "ficar bravo; zangar-se", "Verbos"], ["わらいます", "waraimasu", "rir; sorrir", "Verbos"], ["さようなら", "sayōnara", "tchau / adeus", "Cumprimentos"], ["おやすみ（なさい）", "oyasumi (nasai)", "boa noite (quando vai dormir)", "Cumprimentos"], ["こんばんは", "konbanwa", "boa noite (quando encontra alguém)", "Cumprimentos"], ["こんにちは", "konnichiwa", "boa tarde", "Cumprimentos"], ["おはよう（ございます）", "ohayō (gozaimasu)", "bom dia", "Cumprimentos"], ["ごめん（なさい）", "gomen (nasai)", "desculpe", "Cumprimentos"], ["ごちそうさまでした", "gochisōsama deshita", "obrigado pela refeição (depois de comer)", "Cumprimentos"], ["いただきます", "itadakimasu", "obrigado pela refeição (antes de comer)", "Cumprimentos"], ["どういたしまして", "dōitashimashite", "de nada", "Cumprimentos"], ["ありがとうございます", "arigatō gozaimasu", "obrigado(a)", "Cumprimentos"], ["おかえり（なさい）", "okaeri (nasai)", "bem-vindo de volta", "Cumprimentos"], ["ただいま", "tadaima", "cheguei", "Cumprimentos"], ["いってらっしゃい", "itterasshai", "vá com cuidado", "Cumprimentos"], ["いってきます", "ittekimasu", "estou indo", "Cumprimentos"], ["しつれいいたします", "shitsurei itashimasu", "com licença", "Cumprimentos"], ["まってください", "matte kudasai", "espere, por favor", "Expressões"], ["わかりません", "wakarimasen", "não entendo", "Expressões"], ["わかりました", "wakarimashita", "entendi", "Expressões"], ["いいえ", "iie", "não", "Expressões"], ["はい", "hai", "sim", "Expressões"], ["ぼくは、おこります。", "boku wa, okorimasu.", "eu fico bravo.", "Frases"], ["ぼくは、わらいます。", "boku wa, waraimasu.", "eu rio.", "Frases"], ["ぼくは、なきます。", "boku wa, nakimasu.", "eu choro.", "Frases"], ["ぼくは、すわります。", "boku wa, suwarimasu.", "eu sento.", "Frases"], ["ぼくは、たちます。", "boku wa, tachimasu.", "eu fico em pé.", "Frases"], ["ぼくは、あそびます。", "boku wa, asobimasu.", "eu brinco.", "Frases"], ["ぼくは、あるきます。", "boku wa, arukimasu.", "eu ando.", "Frases"], ["ぼくは、はしります。", "boku wa, hashirimasu.", "eu corro.", "Frases"], ["ぼくは、およぎます。", "boku wa, oyogimasu.", "eu nado.", "Frases"], ["ぼくは、ねます。", "boku wa, nemasu.", "eu durmo.", "Frases"], ["ぼくは、おきます。", "boku wa, okimasu.", "eu acordo.", "Frases"]];
+let score=0,streak=0,written=Number(localStorage.getItem("ninjaWritten")||0),queue=[],pos=0,quizMode="",writeMode="",current=null,guide=true,charIndex=0,drawing=false,lx=0,ly=0;
+const $=id=>document.getElementById(id);$("total").textContent=words.length;
+function shuffle(a){return [...a].sort(()=>Math.random()-.5)}function stats(){$("score").textContent=score;$("streak").textContent=streak;$("written").textContent=written}
+function hide(){["home","quiz","write","end"].forEach(id=>$(id).classList.add("hidden"))}function home(){hide();$("home").classList.remove("hidden");stats()}
+function startQuiz(m){score=0;streak=0;pos=0;quizMode=m;queue=shuffle(words).slice(0,20);hide();$("quiz").classList.remove("hidden");showQuiz();stats()}
+function showQuiz(){let w=queue[pos],correct=quizMode==="jp"?w[2]:w[0];$("qbar").style.width=(pos/queue.length*100)+"%";$("qtag").textContent=w[3];$("qprompt").textContent=quizMode==="jp"?w[0]:w[2];$("qmeaning").textContent=quizMode==="jp"?"Escolha o significado":"Escolha a forma em japonês";$("qfeedback").textContent="";$("qnext").style.display="none";let opts=shuffle([correct,...shuffle(words.filter(x=>x!==w)).slice(0,3).map(x=>quizMode==="jp"?x[2]:x[0])]);$("answers").innerHTML="";opts.forEach(o=>{let b=document.createElement("button");b.textContent=o;b.onclick=()=>answer(b,o,correct);$("answers").appendChild(b)})}
+function answer(btn,o,c){if($("qnext").style.display==="block")return;[...$("answers").children].forEach(b=>b.disabled=true);if(o===c){btn.style.background="#dff6e8";score+=10+Math.min(10,++streak);$("qfeedback").textContent="✅ Acertou! "+(streak>=3?"🔥 Sequência ninja!":"")}else{btn.style.background="#fff0c7";streak=0;score=Math.max(0,score-2);$("qfeedback").textContent="💡 A resposta era: "+c;[...$("answers").children].find(b=>b.textContent===c).style.background="#dff6e8"}$("qnext").style.display="block";stats();speakCurrent()}
+function nextQuiz(){pos++;if(pos>=queue.length){hide();$("end").classList.remove("hidden");$("result").innerHTML=`Você fez <b>${score} pontos</b> em ${queue.length} desafios.<br><br>Agora experimente a <b>Academia da Escrita</b> ✍️`;return}showQuiz()}
+function startWrite(g){score=0;streak=0;pos=0;writeMode=g?"guided":"memory";queue=shuffle(words).slice(0,10);hide();$("write").classList.remove("hidden");showWrite();stats()}
+function showWrite(){current=queue[pos];guide=writeMode==="guided";charIndex=0;$("wbar").style.width=(pos/queue.length*100)+"%";$("wtitle").textContent=writeMode==="guided"?"✍️ Academia da Escrita":"🧠 Teste de Escrita";$("wmeaning").textContent=current[2];$("wromaji").textContent=current[1];$("wfeedback").textContent="";$("wnext").style.display="none";buildChars();clearPad();updateGuide();$("guideBtn").textContent=guide?"👻 Esconder guia":"👀 Mostrar guia";speakCurrent()}
+function buildChars(){$("chars").innerHTML="";[...current[0]].forEach((ch,i)=>{let b=document.createElement("button");b.className="char"+(i===0?" active":"");b.textContent=ch;b.onclick=()=>{charIndex=i;[...$("chars").children].forEach((x,j)=>x.classList.toggle("active",j===i));clearPad();updateGuide()};$("chars").appendChild(b)})}
+function updateGuide(){let c=$("canvas"),ctx=c.getContext("2d");ctx.clearRect(0,0,c.width,c.height);ctx.strokeStyle="#d9deea";ctx.lineWidth=3;ctx.setLineDash([10,12]);ctx.beginPath();ctx.moveTo(600,20);ctx.lineTo(600,500);ctx.moveTo(20,260);ctx.lineTo(1180,260);ctx.stroke();ctx.setLineDash([]);let ch=[...current[0]][charIndex];$("target").textContent=guide?ch:"";if(guide){ctx.font="400 420px serif";ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillStyle="#e1e5ee";ctx.fillText(ch,600,275)}}
+function clearPad(){let ctx=$("canvas").getContext("2d");ctx.clearRect(0,0,1200,520);updateGuide()}
+function toggleGuide(){guide=!guide;$("guideBtn").textContent=guide?"👻 Esconder guia":"👀 Mostrar guia";updateGuide()}
+function finishWriting(){let ctx=$("canvas").getContext("2d"),d=ctx.getImageData(0,0,1200,520).data,ink=0;for(let i=3;i<d.length;i+=4)if(d[i]>30)ink++;if(ink<800){$("wfeedback").textContent="✍️ Faça uma tentativa primeiro!";return}if(guide&&writeMode==="guided"){guide=false;$("guideBtn").textContent="👀 Mostrar guia";clearPad();$("wfeedback").textContent="👏 Agora o desafio é de memória! Escreva novamente sem o modelo.";return}written++;localStorage.setItem("ninjaWritten",written);score+=15;streak++;stats();$("wfeedback").textContent="🥷 Muito bem! Compare com a palavra acima e confira a ordem dos kana.";$("wnext").style.display="block"}
+function nextWrite(){pos++;if(pos>=queue.length){hide();$("end").classList.remove("hidden");$("result").innerHTML=`✍️ Você treinou <b>${queue.length} palavras</b> e fez <b>${score} pontos</b>.<br><br>Jogar pequenas rodadas todos os dias ajuda a fixar melhor.`;return}showWrite()}
+function speakCurrent(){let w=current||queue[pos];if(!w)return;let u=new SpeechSynthesisUtterance(w[0]);u.lang="ja-JP";u.rate=.75;speechSynthesis.cancel();speechSynthesis.speak(u)}
+const canvas=$("canvas");canvas.addEventListener("pointerdown",e=>{drawing=true;let r=canvas.getBoundingClientRect();lx=(e.clientX-r.left)*1200/r.width;ly=(e.clientY-r.top)*520/r.height});canvas.addEventListener("pointermove",e=>{if(!drawing)return;let r=canvas.getBoundingClientRect(),x=(e.clientX-r.left)*1200/r.width,y=(e.clientY-r.top)*520/r.height,ctx=canvas.getContext("2d");ctx.strokeStyle="#263b8f";ctx.lineWidth=16;ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(lx,ly);ctx.lineTo(x,y);ctx.stroke();lx=x;ly=y});["pointerup","pointercancel","pointerleave"].forEach(e=>canvas.addEventListener(e,()=>drawing=false));stats();
 </script>
-</body>
-</html>
+</body></html>
